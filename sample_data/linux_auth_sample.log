@@ -1,0 +1,9 @@
+Jan  5 08:01:10 webserver01 sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 51512 ssh2
+Jan  5 08:01:35 webserver01 sshd[1235]: Failed password for invalid user admin from 198.51.100.23 port 51513 ssh2
+Jan  5 08:02:00 webserver01 sshd[1236]: Failed password for invalid user admin from 198.51.100.23 port 51514 ssh2
+Jan  5 08:02:25 webserver01 sshd[1237]: Failed password for invalid user admin from 198.51.100.23 port 51515 ssh2
+Jan  5 08:02:50 webserver01 sshd[1238]: Failed password for invalid user admin from 198.51.100.23 port 51516 ssh2
+Jan  5 08:03:15 webserver01 sshd[1239]: Accepted password for admin from 198.51.100.23 port 51517 ssh2
+Jan  5 08:03:16 webserver01 sudo:    admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Jan  6 02:09:58 webserver01 useradd[2201]: new user: name=svc_temp, UID=1002, GID=1002, home=/home/svc_temp, shell=/bin/bash
+Jan  6 02:10:20 webserver01 sudo:    svc_temp : TTY=pts/1 ; PWD=/home/svc_temp ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo svc_temp

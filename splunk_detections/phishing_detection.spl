@@ -1,0 +1,57 @@
+```
+# Detection: Office application spawning a shell or scripting engine
+# Data source: Sysmon EventCode=1 (Process Creation)
+# Use case: Macro-enabled document triggers execution of cmd/powershell/mshta/wscript
+```
+index=sysmon EventCode=1
+(ParentImage="*winword.exe" OR ParentImage="*excel.exe" OR ParentImage="*powerpnt.exe" OR ParentImage="*outlook.exe")
+(Image="*cmd.exe" OR Image="*powershell.exe" OR Image="*wscript.exe" OR Image="*cscript.exe" OR Image="*mshta.exe")
+| stats count min(_time) as first_seen max(_time) as last_seen by Computer, User, ParentImage, Image, CommandLine
+| convert ctime(first_seen) ctime(last_seen)
+| sort - count
+
+# ---------------------------------------------------------------------------
+
+```
+# Detection: Suspicious attachment executed from mail client temp directory
+# Data source: Sysmon EventCode=1 + EventCode=11 (File Create)
+# Use case: Attachment saved by Outlook/browser then executed
+```
+index=sysmon (EventCode=11 TargetFilename="*\\Temp\\*" (TargetFilename="*.exe" OR TargetFilename="*.js" OR TargetFilename="*.hta" OR TargetFilename="*.vbs"))
+| join Computer, TargetFilename
+    [ search index=sysmon EventCode=1
+      | rename Image as TargetFilename
+      | table Computer, TargetFilename, User, CommandLine, _time ]
+| table _time, Computer, User, TargetFilename, CommandLine
+| sort - _time
+
+# ---------------------------------------------------------------------------
+
+```
+# Detection: Outbound connection immediately following macro execution
+# Data source: Sysmon EventCode=1 + EventCode=3 (Network Connection)
+# Use case: Payload calls out to C2 within N seconds of document execution
+```
+index=sysmon EventCode=1 (ParentImage="*winword.exe" OR ParentImage="*excel.exe")
+| eval exec_time=_time
+| table Computer, User, Image, exec_time
+| join type=inner Computer, User
+    [ search index=sysmon EventCode=3
+      | eval net_time=_time
+      | table Computer, User, DestinationIp, DestinationPort, net_time ]
+| eval delta=net_time-exec_time
+| where delta >= 0 AND delta <= 60
+| table Computer, User, Image, DestinationIp, DestinationPort, delta
+| sort delta
+
+# ---------------------------------------------------------------------------
+
+```
+# Detection: High-volume phishing indicator - many users clicking the same
+#            malicious link/domain within a short window (mass campaign)
+# Data source: Proxy / mail gateway logs (index=proxy or index=email)
+```
+index=email OR index=proxy (url=*)
+| stats dc(user) as distinct_users count by url
+| where distinct_users >= 5
+| sort - distinct_users
